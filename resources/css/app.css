@@ -85,6 +85,12 @@ fieldset { margin: 0; padding: 0; border: 0; }
 .guest-row input[aria-invalid="true"] { border-color: #dc6683; box-shadow: 0 0 0 3px rgba(220,102,131,.1); }
 .guest-field-error { margin: 5px 2px 0; color: #b53f61; font-size: 10px; font-weight: 600; }
 .guest-field-error--group { margin-top: 10px; }
+.rsvp-honeypot { position: absolute !important; left: -10000px !important; width: 1px !important; height: 1px !important; overflow: hidden !important; opacity: 0 !important; pointer-events: none !important; }
+.turnstile-check { margin-top: 17px; padding: 17px; border: 1px solid #e8d9ec; border-radius: 16px; text-align: center; background: linear-gradient(135deg,#fff9fc,#f8f3ff); }
+.turnstile-check h3 { margin: 0 0 5px; color: #672b68; font-family: 'Fredoka',sans-serif; font-size: 15px; }
+.turnstile-check > p:not(.guest-field-error) { margin: 0 0 13px; color: #8f718a; font-size: 10px; line-height: 1.5; }
+.turnstile-widget { display: flex; justify-content: center; min-height: 65px; }
+.turnstile-check .guest-field-error { text-align: left; }
 .privacy-note { margin: 12px 0 0; color: #b195ad; text-align: center; font-size: 10px; }
 
 .success-card { max-width: 500px; margin: auto; text-align: center; }

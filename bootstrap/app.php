@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Middleware\AuditHttpRequests;
+use App\Http\Middleware\EnsureRsvpDeviceCookie;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\HandleIdempotentAdminRequests;
+use App\Http\Middleware\ProtectRsvpSubmissions;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\ThrottleAdminMutations;
 use Illuminate\Foundation\Application;
@@ -20,6 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'active' => EnsureUserIsActive::class,
+            'rsvp.device' => EnsureRsvpDeviceCookie::class,
+            'rsvp.protect' => ProtectRsvpSubmissions::class,
             'idempotent.admin' => HandleIdempotentAdminRequests::class,
             'secure.mutations' => ThrottleAdminMutations::class,
         ]);

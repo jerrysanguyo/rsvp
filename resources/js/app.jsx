@@ -1,5 +1,5 @@
 import './bootstrap';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import Alert from './components/ui/Alert';
 import { store as storeRequest } from './lib/http';
@@ -32,6 +32,59 @@ function formatExpiration(value) {
     }).format(new Date(value));
 }
 
+function TurnstileChallenge({ siteKey, resetKey, onToken, onError }) {
+    const containerRef = useRef(null);
+
+    useEffect(() => {
+        if (!siteKey || !containerRef.current) return undefined;
+
+        let widgetId = null;
+        let cancelled = false;
+        const scriptId = 'cloudflare-turnstile-script';
+
+        const renderWidget = () => {
+            if (cancelled || !window.turnstile || !containerRef.current) return;
+
+            widgetId = window.turnstile.render(containerRef.current, {
+                sitekey: siteKey,
+                action: 'rsvp_submit',
+                theme: 'light',
+                size: 'flexible',
+                callback: onToken,
+                'expired-callback': () => onToken(''),
+                'error-callback': () => {
+                    onToken('');
+                    onError();
+                },
+            });
+        };
+
+        let script = document.getElementById(scriptId);
+        if (window.turnstile) {
+            renderWidget();
+        } else if (script) {
+            script.addEventListener('load', renderWidget, { once: true });
+        } else {
+            script = document.createElement('script');
+            script.id = scriptId;
+            script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+            script.async = true;
+            script.defer = true;
+            script.addEventListener('load', renderWidget, { once: true });
+            script.addEventListener('error', onError, { once: true });
+            document.head.appendChild(script);
+        }
+
+        return () => {
+            cancelled = true;
+            script?.removeEventListener('load', renderWidget);
+            if (widgetId !== null && window.turnstile) window.turnstile.remove(widgetId);
+        };
+    }, [siteKey, resetKey, onToken, onError]);
+
+    return <div className="turnstile-widget" ref={containerRef} />;
+}
+
 function RsvpForm({ rsvpLink }) {
     const eventDetails = {
         date: formatEventDate(rsvpLink?.event_date),
@@ -46,7 +99,14 @@ function RsvpForm({ rsvpLink }) {
     const [alert, setAlert] = useState(null);
     const [errors, setErrors] = useState({});
     const [receipt, setReceipt] = useState(null);
+    const [turnstileRequired, setTurnstileRequired] = useState(false);
+    const [turnstileToken, setTurnstileToken] = useState('');
+    const [turnstileResetKey, setTurnstileResetKey] = useState(0);
     const [submissionKey] = useState(() => window.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`);
+    const honeypotRef = useRef(null);
+    const handleTurnstileError = useCallback(() => {
+        setAlert({ variant: 'error', message: 'The security check could not load. Please refresh and try again.' });
+    }, []);
 
     const addGuest = () => setGuests((current) => [...current, '']);
     const removeGuest = (index) => setGuests((current) => current.filter((_, i) => i !== index));
@@ -67,12 +127,19 @@ function RsvpForm({ rsvpLink }) {
             const response = await storeRequest(rsvpLink.submission_url, {
                 will_attend: attending === 'yes',
                 participants: guests.map((fullName) => ({ full_name: fullName })),
+                company_website: honeypotRef.current?.value ?? '',
+                turnstile_token: turnstileToken,
             }, { idempotencyKey: submissionKey });
 
             setReceipt(response.data.data);
             setSubmitted(true);
         } catch (error) {
             setErrors(error.errors ?? {});
+            if (error.errors?.turnstile_token) setTurnstileRequired(true);
+            if (turnstileRequired || error.errors?.turnstile_token) {
+                setTurnstileToken('');
+                setTurnstileResetKey((current) => current + 1);
+            }
             setAlert({ variant: 'error', message: error.message ?? 'Your RSVP could not be submitted. Please try again.' });
         } finally {
             setSubmitting(false);
@@ -138,6 +205,10 @@ function RsvpForm({ rsvpLink }) {
 
     return (
         <form className="rsvp-form" onSubmit={submitRsvp} noValidate>
+            <div className="rsvp-honeypot" aria-hidden="true">
+                <label htmlFor="company-website">Leave this field empty</label>
+                <input ref={honeypotRef} id="company-website" name="company_website" type="text" tabIndex={-1} autoComplete="off" />
+            </div>
             <div className="form-heading">
                 <div className="mini-crown" aria-hidden="true">♛</div>
                 <p className="eyebrow">The royal invitation awaits</p>
@@ -191,7 +262,21 @@ function RsvpForm({ rsvpLink }) {
                 )}
             </div>
 
-            <button className="submit-button" type="submit" disabled={submitting}>
+            {turnstileRequired && rsvpLink?.turnstile?.enabled && (
+                <section className="turnstile-check" aria-labelledby="security-check-title">
+                    <h3 id="security-check-title">One quick royal security check</h3>
+                    <p>Please verify that you are a guest before sending your RSVP.</p>
+                    <TurnstileChallenge
+                        siteKey={rsvpLink.turnstile.site_key}
+                        resetKey={turnstileResetKey}
+                        onToken={setTurnstileToken}
+                        onError={handleTurnstileError}
+                    />
+                    {errors.turnstile_token && <p className="guest-field-error">{errors.turnstile_token[0]}</p>}
+                </section>
+            )}
+
+            <button className="submit-button" type="submit" disabled={submitting || (turnstileRequired && !turnstileToken)}>
                 <span>{submitting ? 'Sending your RSVP…' : attending === 'yes' ? 'Send our royal RSVP' : 'Send my response'}</span>
                 <span aria-hidden="true">→</span>
             </button>

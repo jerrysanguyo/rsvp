@@ -24,6 +24,8 @@ class StoreRsvpResponseRequest extends FormRequest
     {
         return [
             'submission_key' => ['required', 'uuid'],
+            'company_website' => ['nullable', 'string', 'max:255'],
+            'turnstile_token' => ['nullable', 'string', 'max:2048'],
             'will_attend' => ['required', 'boolean'],
             'participants' => ['required', 'array', 'min:1', 'max:8'],
             'participants.*.full_name' => ['required', 'string', 'min:2', 'max:120', 'distinct:ignore_case'],

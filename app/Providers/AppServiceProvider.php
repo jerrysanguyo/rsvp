@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\EnsureRsvpDeviceCookie;
 use App\Models\RsvpLink;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -43,14 +44,24 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('rsvp-submit', function (Request $request) {
             $rsvpLink = $request->route('rsvpLink');
             $linkIdentifier = $rsvpLink instanceof RsvpLink ? $rsvpLink->getKey() : (string) $rsvpLink;
+            $deviceIdentifier = (string) $request->attributes->get(EnsureRsvpDeviceCookie::ATTRIBUTE, 'missing');
+            $response = function (Request $request, array $headers) {
+                return response()->json([
+                    'message' => 'Too many RSVP attempts. Please wait before trying again.',
+                ], 429, $headers);
+            };
 
-            return Limit::perMinute(10)
-                ->by('rsvp-submit|'.$linkIdentifier.'|'.$request->ip())
-                ->response(function (Request $request, array $headers) {
-                    return response()->json([
-                        'message' => 'Too many RSVP attempts. Please wait before trying again.',
-                    ], 429, $headers);
-                });
+            return [
+                Limit::perMinute((int) config('rsvp_security.limits.device_per_minute'))
+                    ->by('rsvp-submit-device|'.$linkIdentifier.'|'.$deviceIdentifier)
+                    ->response($response),
+                Limit::perMinute((int) config('rsvp_security.limits.ip_per_minute'))
+                    ->by('rsvp-submit-ip-minute|'.$linkIdentifier.'|'.$request->ip())
+                    ->response($response),
+                Limit::perHour((int) config('rsvp_security.limits.ip_per_hour'))
+                    ->by('rsvp-submit-ip-hour|'.$linkIdentifier.'|'.$request->ip())
+                    ->response($response),
+            ];
         });
     }
 }

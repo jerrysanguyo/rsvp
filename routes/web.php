@@ -12,10 +12,10 @@ Route::get('/', function () {
 });
 
 Route::get('rsvp/{rsvpLink}', [PublicRsvpController::class, 'show'])
-    ->middleware('throttle:public-rsvp')
+    ->middleware(['rsvp.device', 'throttle:public-rsvp'])
     ->name('rsvp.show');
 Route::post('rsvp/{rsvpLink}', [PublicRsvpController::class, 'store'])
-    ->middleware('throttle:rsvp-submit')
+    ->middleware(['rsvp.device', 'rsvp.protect', 'throttle:rsvp-submit'])
     ->name('rsvp.store');
 
 Route::prefix('admin')->name('admin.')->group(function () {

@@ -5,12 +5,13 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Rsvp\StoreRsvpResponseRequest;
 use App\Models\RsvpLink;
 use App\Services\RsvpSubmissionService;
+use App\Services\TurnstileService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\View\View;
 
 class PublicRsvpController extends Controller
 {
-    public function show(RsvpLink $rsvpLink): View
+    public function show(RsvpLink $rsvpLink, TurnstileService $turnstile): View
     {
         return view('rsvp', [
             'rsvpLink' => [
@@ -23,6 +24,10 @@ class PublicRsvpController extends Controller
                 'status' => $rsvpLink->status(),
                 'is_available' => $rsvpLink->isAvailable(),
                 'submission_url' => route('rsvp.store', $rsvpLink),
+                'turnstile' => [
+                    'enabled' => $turnstile->enabled(),
+                    'site_key' => $turnstile->siteKey(),
+                ],
             ],
         ]);
     }
