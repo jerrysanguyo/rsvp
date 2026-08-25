@@ -100,14 +100,28 @@ function RsvpForm({ rsvpLink }) {
                     </ul>
                 </section>
                 {attending === 'yes' && (
-                    <section className="receipt-event" aria-labelledby="event-details-title">
-                        <h3 id="event-details-title">Event details</h3>
-                        <dl>
-                            <div><dt>Date</dt><dd>{eventDetails.date}</dd></div>
-                            <div><dt>Time</dt><dd>{eventDetails.time}</dd></div>
-                            <div><dt>Venue</dt><dd>{eventDetails.mapUrl ? <a href={eventDetails.mapUrl} target="_blank" rel="noreferrer">{eventDetails.venue} <span aria-hidden="true">↗</span></a> : eventDetails.venue}</dd></div>
-                        </dl>
-                    </section>
+                    <>
+                        <section className="receipt-event" aria-labelledby="event-details-title">
+                            <h3 id="event-details-title">Event details</h3>
+                            <dl>
+                                <div><dt>Date</dt><dd>{eventDetails.date}</dd></div>
+                                <div><dt>Time</dt><dd>{eventDetails.time}</dd></div>
+                                <div><dt>Venue</dt><dd>{eventDetails.mapUrl ? <a href={eventDetails.mapUrl} target="_blank" rel="noreferrer">{eventDetails.venue} <span aria-hidden="true">↗</span></a> : eventDetails.venue}</dd></div>
+                            </dl>
+                        </section>
+                        <section className="receipt-dress-code" aria-labelledby="dress-code-title">
+                            <div className="receipt-dress-code__palette" aria-hidden="true">
+                                <span className="is-lavender" />
+                                <span className="is-mint" />
+                                <span className="is-sky" />
+                                <span className="is-butter" />
+                            </div>
+                            <div>
+                                <h3 id="dress-code-title">Royal dress code</h3>
+                                <p>Please wear <strong>any pastel color except pink</strong>.</p>
+                            </div>
+                        </section>
+                    </>
                 )}
                 {attending === 'no' && (
                     <section className="change-mind-note" aria-labelledby="change-mind-title">
