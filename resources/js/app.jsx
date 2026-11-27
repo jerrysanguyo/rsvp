@@ -91,6 +91,8 @@ function RsvpForm({ rsvpLink }) {
         time: rsvpLink?.event_time ?? 'Time to be announced',
         venue: rsvpLink?.venue ?? 'Venue to be announced',
         mapUrl: rsvpLink?.venue_map_url,
+        dressCode: rsvpLink?.dress_code ?? 'Dress code to be announced',
+        dressCodeColor: rsvpLink?.dress_code_color ?? '#D9C8F1',
     };
     const [attending, setAttending] = useState('yes');
     const [guests, setGuests] = useState(['']);
@@ -178,14 +180,11 @@ function RsvpForm({ rsvpLink }) {
                         </section>
                         <section className="receipt-dress-code" aria-labelledby="dress-code-title">
                             <div className="receipt-dress-code__palette" aria-hidden="true">
-                                <span className="is-lavender" />
-                                <span className="is-mint" />
-                                <span className="is-sky" />
-                                <span className="is-butter" />
+                                <span style={{ backgroundColor: eventDetails.dressCodeColor }} />
                             </div>
                             <div>
                                 <h3 id="dress-code-title">Royal dress code</h3>
-                                <p>Please wear <strong>any pastel color except pink</strong>.</p>
+                                <p><strong>{eventDetails.dressCode}</strong> <code>{eventDetails.dressCodeColor}</code></p>
                             </div>
                         </section>
                     </>
@@ -217,6 +216,15 @@ function RsvpForm({ rsvpLink }) {
             </div>
 
             {alert && <Alert variant={alert.variant} message={alert.message} onDismiss={() => setAlert(null)} className="rsvp-form__alert" />}
+
+            <section className="dress-code-preview" aria-labelledby="dress-code-preview-title">
+                <span className="dress-code-preview__swatch" style={{ backgroundColor: eventDetails.dressCodeColor }} aria-hidden="true" />
+                <span>
+                    <small id="dress-code-preview-title">Royal dress code</small>
+                    <strong>{eventDetails.dressCode}</strong>
+                    <code>{eventDetails.dressCodeColor}</code>
+                </span>
+            </section>
 
             <fieldset className="attendance-fieldset">
                 <legend>Will you be attending?</legend>

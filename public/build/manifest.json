@@ -1,10 +1,10 @@
 {
-  "_http-B0hisPy_.js": {
-    "file": "assets/http-B0hisPy_.js",
+  "_http-B1JD3cGg.js": {
+    "file": "assets/http-B1JD3cGg.js",
     "name": "http"
   },
   "resources/css/app.css": {
-    "file": "assets/app-Dk5xnRxw.css",
+    "file": "assets/app-HgGQURxW.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -13,21 +13,21 @@
     ]
   },
   "resources/js/admin.jsx": {
-    "file": "assets/admin-B1X0FWRv.js",
+    "file": "assets/admin-C3j0l0xG.js",
     "name": "admin",
     "src": "resources/js/admin.jsx",
     "isEntry": true,
     "imports": [
-      "_http-B0hisPy_.js"
+      "_http-B1JD3cGg.js"
     ]
   },
   "resources/js/app.jsx": {
-    "file": "assets/app-CAWh0hFQ.js",
+    "file": "assets/app-82gFzgRB.js",
     "name": "app",
     "src": "resources/js/app.jsx",
     "isEntry": true,
     "imports": [
-      "_http-B0hisPy_.js"
+      "_http-B1JD3cGg.js"
     ]
   }
 }

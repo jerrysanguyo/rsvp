@@ -21,6 +21,8 @@ class UpdateRsvpLinkRequest extends AdminUpdateRequest
             'event_time' => ['sometimes', 'required', 'string', 'max:80'],
             'venue' => ['sometimes', 'required', 'string', 'max:160'],
             'venue_map_url' => ['sometimes', 'nullable', 'string', 'max:2048', new GoogleMapsUrl],
+            'dress_code' => ['sometimes', 'required', 'string', 'max:160'],
+            'dress_code_color' => ['sometimes', 'required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'expires_at' => ['sometimes', 'required', 'date', 'after:now'],
             'is_active' => ['sometimes', 'required', 'boolean'],
         ];

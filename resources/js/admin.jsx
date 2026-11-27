@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import Alert from './components/ui/Alert';
 import BrandMark from './components/ui/BrandMark';
 import Button from './components/ui/Button';
+import ColorInput from './components/ui/ColorInput';
 import DataTable from './components/ui/DataTable';
 import Modal from './components/ui/Modal';
 import StatusBadge from './components/ui/StatusBadge';
@@ -143,7 +144,7 @@ function LoginPage({ loginUrl, flash = {} }) {
     );
 }
 
-const emptyLinkValues = { title: '', event_date: '', event_time: '', venue: '', venue_map_url: '', expires_at: '', is_active: true };
+const emptyLinkValues = { title: '', event_date: '', event_time: '', venue: '', venue_map_url: '', dress_code: 'Any pastel color except pink', dress_code_color: '#D9C8F1', expires_at: '', is_active: true };
 const toLocalDateTime = (value) => {
     if (!value) return '';
     const date = new Date(value);
@@ -165,6 +166,8 @@ function RsvpLinkFormModal({ open, storeUrl, link, onClose, onSaved }) {
             event_time: link.event_time ?? '',
             venue: link.venue ?? '',
             venue_map_url: link.venue_map_url ?? '',
+            dress_code: link.dress_code ?? '',
+            dress_code_color: link.dress_code_color ?? '#D9C8F1',
             expires_at: toLocalDateTime(link.expires_at),
             is_active: link.is_active,
         } : emptyLinkValues);
@@ -193,6 +196,8 @@ function RsvpLinkFormModal({ open, storeUrl, link, onClose, onSaved }) {
         if (!values.event_time.trim()) nextErrors.event_time = 'Event time is required.';
         if (!values.venue.trim()) nextErrors.venue = 'Venue is required.';
         if (values.venue_map_url && !/^https:\/\/(?:[^/]+\.)?google\.com\/|^https:\/\/(?:maps\.app\.goo\.gl|goo\.gl)\//i.test(values.venue_map_url)) nextErrors.venue_map_url = 'Enter a valid HTTPS Google Maps link.';
+        if (!values.dress_code.trim()) nextErrors.dress_code = 'Dress code is required.';
+        if (!/^#[0-9A-Fa-f]{6}$/.test(values.dress_code_color)) nextErrors.dress_code_color = 'Use a valid hex color such as #D9C8F1.';
         if (!values.expires_at) nextErrors.expires_at = 'Expiration date and time are required.';
         else if (new Date(values.expires_at).getTime() <= Date.now()) nextErrors.expires_at = 'Expiration must be in the future.';
         setErrors(nextErrors);
@@ -212,6 +217,8 @@ function RsvpLinkFormModal({ open, storeUrl, link, onClose, onSaved }) {
                 event_time: values.event_time.trim(),
                 venue: values.venue.trim(),
                 venue_map_url: values.venue_map_url.trim() || null,
+                dress_code: values.dress_code.trim(),
+                dress_code_color: values.dress_code_color.toUpperCase(),
                 expires_at: new Date(values.expires_at).toISOString(),
                 is_active: values.is_active,
             };
@@ -292,6 +299,29 @@ function RsvpLinkFormModal({ open, storeUrl, link, onClose, onSaved }) {
                     onChange={updateValue}
                     placeholder="https://maps.app.goo.gl/..."
                     maxLength={2048}
+                    disabled={submitting}
+                />
+                <TextInput
+                    id="rsvp-link-dress-code"
+                    name="dress_code"
+                    type="text"
+                    label="Royal dress code"
+                    value={values.dress_code}
+                    error={errors.dress_code}
+                    hint="Tell guests what color or attire is required."
+                    onChange={updateValue}
+                    placeholder="e.g. Any pastel color except pink"
+                    maxLength={160}
+                    disabled={submitting}
+                />
+                <ColorInput
+                    id="rsvp-link-dress-code-color"
+                    name="dress_code_color"
+                    label="Dress code color"
+                    value={values.dress_code_color}
+                    error={errors.dress_code_color}
+                    hint="Choose a color or enter its 6-digit hex value."
+                    onChange={updateValue}
                     disabled={submitting}
                 />
                 <TextInput
@@ -532,6 +562,7 @@ function DashboardPage({ user, logoutUrl, rsvpLinks: initialRsvpLinks = [], rsvp
                                         <small>Event details</small>
                                         <strong>{link.event_date} · {link.event_time}</strong>
                                         <span>{link.venue}</span>
+                                        <span className="rsvp-link-card__dress-code"><i style={{ backgroundColor: link.dress_code_color }} />{link.dress_code} · {link.dress_code_color}</span>
                                     </div>
                                     <button className="rsvp-link-card__url" type="button" onClick={() => copyPublicLink(link)} title="Copy public URL">{link.public_url}</button>
                                     <div className="rsvp-link-card__expiry"><span aria-hidden="true">◷</span><span><small>Expires</small><strong>{formatAdminDate(link.expires_at)}</strong></span></div>

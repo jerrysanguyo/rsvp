@@ -21,6 +21,8 @@ class StoreRsvpLinkRequest extends AdminStoreRequest
             'event_time' => ['required', 'string', 'max:80'],
             'venue' => ['required', 'string', 'max:160'],
             'venue_map_url' => ['nullable', 'string', 'max:2048', new GoogleMapsUrl],
+            'dress_code' => ['required', 'string', 'max:160'],
+            'dress_code_color' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'expires_at' => ['required', 'date', 'after:now'],
             'is_active' => ['required', 'boolean'],
         ];

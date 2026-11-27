@@ -17,6 +17,8 @@ class RsvpLinkResource extends JsonResource
             'event_time' => $this->event_time,
             'venue' => $this->venue,
             'venue_map_url' => $this->venue_map_url,
+            'dress_code' => $this->dress_code,
+            'dress_code_color' => $this->dress_code_color,
             'expires_at' => $this->expires_at->toIso8601String(),
             'expires_label' => $this->expires_at->format('M j, Y · g:i A'),
             'is_active' => $this->is_active,

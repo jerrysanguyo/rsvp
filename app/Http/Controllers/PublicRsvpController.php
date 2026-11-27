@@ -20,6 +20,8 @@ class PublicRsvpController extends Controller
                 'event_time' => $rsvpLink->event_time,
                 'venue' => $rsvpLink->venue,
                 'venue_map_url' => $rsvpLink->venue_map_url,
+                'dress_code' => $rsvpLink->dress_code,
+                'dress_code_color' => $rsvpLink->dress_code_color,
                 'expires_at' => $rsvpLink->expires_at->toIso8601String(),
                 'status' => $rsvpLink->status(),
                 'is_available' => $rsvpLink->isAvailable(),

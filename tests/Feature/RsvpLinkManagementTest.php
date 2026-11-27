@@ -142,12 +142,16 @@ class RsvpLinkManagementTest extends TestCase
                 'event_time' => '3:00-5:00 PM',
                 'venue' => 'Jollibee BGC Triangle Drive',
                 'venue_map_url' => 'https://maps.app.goo.gl/abc123',
+                'dress_code' => 'Pastel blue attire',
+                'dress_code_color' => '#B8DFF5',
             ])
             ->assertOk()
             ->assertJsonPath('data.event_date', '2027-01-10')
             ->assertJsonPath('data.event_time', '3:00-5:00 PM')
             ->assertJsonPath('data.venue', 'Jollibee BGC Triangle Drive')
-            ->assertJsonPath('data.venue_map_url', 'https://maps.app.goo.gl/abc123');
+            ->assertJsonPath('data.venue_map_url', 'https://maps.app.goo.gl/abc123')
+            ->assertJsonPath('data.dress_code', 'Pastel blue attire')
+            ->assertJsonPath('data.dress_code_color', '#B8DFF5');
 
         $this->assertSame('2027-01-10', $link->refresh()->event_date->toDateString());
         $this->assertDatabaseHas('rsvp_links', [
@@ -155,7 +159,24 @@ class RsvpLinkManagementTest extends TestCase
             'event_time' => '3:00-5:00 PM',
             'venue' => 'Jollibee BGC Triangle Drive',
             'venue_map_url' => 'https://maps.app.goo.gl/abc123',
+            'dress_code' => 'Pastel blue attire',
+            'dress_code_color' => '#B8DFF5',
         ]);
+    }
+
+    public function test_event_details_reject_an_invalid_dress_code_color(): void
+    {
+        $admin = User::factory()->create(['is_active' => true]);
+        $link = RsvpLink::factory()->for($admin, 'creator')->create();
+
+        $this->actingAs($admin)
+            ->patchJson(route('admin.rsvp-links.update', $link), [
+                'dress_code_color' => 'pink',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('dress_code_color');
+
+        $this->assertNotSame('pink', $link->refresh()->dress_code_color);
     }
 
     public function test_event_details_reject_an_unsafe_or_non_google_maps_link(): void
@@ -190,6 +211,8 @@ class RsvpLinkManagementTest extends TestCase
     {
         $link = RsvpLink::factory()->create([
             'title' => 'Gaia’s Royal Party',
+            'dress_code' => 'Pastel blue attire',
+            'dress_code_color' => '#B8DFF5',
             'is_active' => true,
             'expires_at' => now()->addDay(),
         ]);
@@ -198,6 +221,8 @@ class RsvpLinkManagementTest extends TestCase
             ->assertOk()
             ->assertHeader('Cache-Control', 'no-store, private')
             ->assertSee('Gaia’s Royal Party')
+            ->assertSee('Pastel blue attire')
+            ->assertSee('#B8DFF5')
             ->assertSee('is_available&quot;:true', false);
     }
 
@@ -235,6 +260,8 @@ class RsvpLinkManagementTest extends TestCase
             'event_time' => '7:00–9:00 PM',
             'venue' => 'Jollibee Global City',
             'venue_map_url' => 'https://maps.google.com/?q=Jollibee',
+            'dress_code' => 'Any pastel color except pink',
+            'dress_code_color' => '#D9C8F1',
         ];
     }
 }

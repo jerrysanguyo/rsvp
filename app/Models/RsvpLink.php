@@ -20,6 +20,8 @@ class RsvpLink extends Model
         'event_time',
         'venue',
         'venue_map_url',
+        'dress_code',
+        'dress_code_color',
         'expires_at',
         'is_active',
         'created_by',

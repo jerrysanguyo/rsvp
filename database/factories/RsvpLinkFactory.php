@@ -21,6 +21,8 @@ class RsvpLinkFactory extends Factory
             'event_time' => '7:00–9:00 PM',
             'venue' => 'Jollibee Global City',
             'venue_map_url' => 'https://maps.google.com/?q=Jollibee+Global+City',
+            'dress_code' => 'Any pastel color except pink',
+            'dress_code_color' => '#D9C8F1',
             'expires_at' => now()->addWeek(),
             'is_active' => true,
         ];

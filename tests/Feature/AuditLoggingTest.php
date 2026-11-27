@@ -104,6 +104,8 @@ class AuditLoggingTest extends TestCase
                 'event_time' => '7:00–9:00 PM',
                 'venue' => 'Jollibee Global City',
                 'venue_map_url' => 'https://maps.google.com/?q=Jollibee',
+                'dress_code' => 'Any pastel color except pink',
+                'dress_code_color' => '#D9C8F1',
                 'expires_at' => now()->addWeek()->toIso8601String(),
                 'is_active' => true,
             ])
@@ -134,6 +136,8 @@ class AuditLoggingTest extends TestCase
                 'event_date' => now()->addMonth()->toDateString(),
                 'event_time' => '7:00–9:00 PM',
                 'venue' => 'Jollibee Global City',
+                'dress_code' => 'Any pastel color except pink',
+                'dress_code_color' => '#D9C8F1',
                 'expires_at' => now()->subDay()->toIso8601String(),
                 'is_active' => true,
                 'password' => 'must-never-be-logged',
